@@ -1,17 +1,25 @@
 # Documentação do Turma Bolão
 
-## Decisões desta inicialização
+## Inicialização
 
-- Solução iniciada do zero, sem importação do código do BolaoSena.
-- Quatro repositórios na organização AuronForge: backend, frontend, infraestrutura e e2e.
-- Visibilidade privada para os quatro repositórios.
+- Solução iniciada do zero.
+- Quatro repositórios privados na organização AuronForge: backend, frontend, infraestrutura e e2e.
 - `main` como branch padrão e `develop` para integração.
 
-## Próximas definições
+## Planejamento em refinamento
 
-- Escopo do MVP e critérios de aceite das jornadas.
-- Arquitetura, tecnologias, persistência e contratos de API.
-- Estratégia de ambientes, hospedagem e implantação.
-- Estratégia de testes, qualidade e integração contínua.
+A documentação transversal inicial está reunida aqui para revisão conjunta dos quatro projetos.
 
-Registre as decisões técnicas conforme forem aprovadas. Os projetos ainda não têm aplicação executável nem infraestrutura provisionada.
+| Documento | Conteúdo | Situação |
+| --- | --- | --- |
+| [Jornadas do MVP](jornadas-mvp.md) | Decisões de produto, nove jornadas, regras, evoluções e pendências | Consolidação v0.1 para revisão |
+| [Cenários E2E](cenarios-e2e-mvp.md) | Matriz candidata de testes e rastreabilidade com as jornadas | Planejamento v0.1; testes ainda não implementados |
+
+As decisões ainda abertas estão identificadas nos documentos. Esta documentação não implica criação de workflows ou implantação de serviços.
+
+## Próximas etapas
+
+- Fechar as pendências de produto.
+- Detalhar contratos, políticas técnicas e critérios de aceite.
+- Concluir o planejamento e os gates de CI/CD.
+- Implementar a base das aplicações e os workflows após o planejamento.
