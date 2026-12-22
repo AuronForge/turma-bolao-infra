@@ -66,6 +66,8 @@ Na coluna Suite, S = smoke candidato; R = regressão candidata. Os cenários sã
 | E2E-041 | J09 | Distribuição por maiores sobras soma exatamente o total informado; a atribuição de centavos empatados aguarda P04 | R |
 | E2E-042 | J09 | Correção do resultado preserva histórico e gera nova apuração | R |
 | E2E-043 | J05/J06/J09 | Instruções de comunicação apontam para o WhatsApp do organizador; o teste não envia mensagem real | R |
+| E2E-044 | J06 | Organizador aceita recebimento integral realizado fora do prazo, confirma o comprovante e registra a decisão; permanecem inalterados o prazo configurado e o bloqueio de novos envios | R |
+| E2E-045 | J06/J07 | Organizador recusa pagamento realizado fora do prazo e cancela o comprovante com motivo e histórico; eventual devolução segue manual | R |
 
 ## Verificações técnicas propostas
 
@@ -87,12 +89,13 @@ Estes itens detalham confiabilidade e controle de acesso. Seus contratos exatos 
 | Pendência | Casos a fechar |
 | --- | --- |
 | P01 | Editar modalidade/concurso/datas após abertura e validar ordenação dos prazos |
-| P02 | Tentar confirmar pagamento efetivamente realizado depois do prazo |
 | P03 | Resolver divergência cadastral e concluir confirmação com rastreabilidade |
 | P04 | Empate de sobras fracionárias e identificação de quem recebe cada centavo residual |
 | P05 | Finalizar/apurar sem participantes válidos, sem jogos premiados ou com valor total inconsistente |
 
 Os resultados esperados desses casos só serão fixados após a decisão de produto correspondente.
+
+A pendência P02 foi resolvida: aceitar ou recusar o pagamento fora do prazo é decisão do organizador, coberta por E2E-044 e E2E-045. Mantém-se a exigência de reabertura explícita para alterações da composição após a finalização, conforme E2E-037.
 
 ## Uso proposto no CI/CD
 
