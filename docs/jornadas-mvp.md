@@ -43,7 +43,7 @@ A criação de bolões fica bloqueada antes da ativação. Link expirado, reutil
 - O link permite definir uma nova senha.
 - Expiração, limites de tentativas, comportamento das sessões anteriores e mensagens serão definidos no refinamento técnico.
 
-A recuperação autônoma por e-mail foi a última decisão incorporada nesta versão.
+A recuperação autônoma por e-mail está aprovada.
 
 ## J03 — Configurar um bolão
 
@@ -126,7 +126,10 @@ O comprovante contém identificador, dados do participante, modalidade, concurso
 - Até a confirmação, seus jogos não compõem o rateio.
 - O prazo para realizar o pagamento é configurado no bolão. A conferência pode acontecer depois, considerando a data do pagamento.
 - Não há acompanhamento de pagamentos parciais no MVP.
-- A regra para pagamento efetivamente realizado fora do prazo permanece pendente.
+- O organizador decide se aceita ou recusa um pagamento efetivamente realizado fora do prazo. O atraso, por si só, não impõe recusa automática.
+- Ao aceitar, o organizador pode confirmar o recebimento integral; ao recusar, cancela o comprovante e trata eventual devolução manualmente.
+- A decisão fica no histórico e respeita o bloqueio da composição após a finalização. Correções posteriores seguem a reabertura explícita da conferência prevista em J08.
+- A decisão sobre um pagamento atrasado não altera automaticamente o prazo configurado nem reabre novos envios.
 
 ## J07 — Cancelar comprovante
 
@@ -193,12 +196,17 @@ Correções do resultado ficam no histórico e geram nova apuração. Alteraçõ
 | ID | Ponto a fechar |
 | --- | --- |
 | P01 | Alteração de modalidade, concurso, datas/prazos e contato do organizador após a abertura; validações de ordem entre as datas |
-| P02 | Tratamento do pagamento efetivamente realizado após o prazo |
 | P03 | Procedimento para resolver divergências de nome/WhatsApp no mesmo e-mail antes de confirmar |
 | P04 | Critério fixo de desempate na distribuição dos centavos |
 | P05 | Tratamento de zero participantes válidos, ausência de jogos premiados e valores inconsistentes na apuração |
 
 Essas pendências não têm opção escolhida neste documento. Não devem ser convertidas em critérios aprovados ou em checks obrigatórios que presumam uma decisão.
+
+## Decisões de pendências resolvidas
+
+| ID | Decisão |
+| --- | --- |
+| P02 | Aceitação ou recusa de pagamento fora do prazo a critério do organizador, com histórico e respeito à finalização da conferência |
 
 ## Refinamento técnico posterior
 
