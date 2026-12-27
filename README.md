@@ -4,7 +4,7 @@ Configuração de ambientes e operação da solução. Produto da AuronForge par
 
 ## Estado atual
 
-Repositório privado iniciado do zero. Esta entrega contém apenas a base documental e as configurações de versionamento. A aplicação, a stack, os comandos de execução e os pipelines serão definidos e implementados em etapas posteriores.
+Primeira base executável de ambiente local: Docker Compose com MariaDB, Mailpit e Nginx/TLS, comandos de preparação/validação e testes. As aplicações ainda serão implementadas e podem ser integradas por imagens locais.
 
 ## Responsabilidades previstas
 
@@ -13,7 +13,7 @@ Repositório privado iniciado do zero. Esta entrega contém apenas a base docume
 - Definir a configuração de observabilidade e operação.
 - Integrar os componentes da solução, mantendo segredos fora do Git.
 
-As responsabilidades acima orientam a separação dos projetos; não representam funcionalidades já implementadas nem uma baseline funcional aprovada.
+As responsabilidades orientam a separação dos projetos. A implementação desta entrega está delimitada abaixo; o [discovery](https://github.com/AuronForge/turma-bolao-discovery/pull/13) e os contratos técnicos continuam em revisão.
 
 ## Repositórios da solução
 
@@ -32,7 +32,7 @@ cd turma-bolao-infra
 git switch develop
 ```
 
-Ainda não há aplicação executável, dependências, testes automatizados ou deploy configurados. A escolha das tecnologias e da hospedagem faz parte da próxima etapa.
+Consulte [Ambiente local](docs/local.md). Inicie com `python scripts/local.py init`, depois `config`, `up` e `smoke`. Somente o gateway publica porta em loopback; nenhum ambiente remoto é criado.
 
 ## Branches
 

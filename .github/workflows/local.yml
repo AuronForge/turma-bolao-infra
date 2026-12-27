@@ -1,0 +1,30 @@
+name: Local infrastructure
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Command guards
+        run: python3 -m unittest discover -s tests -v
+      - name: Initialize isolated local configuration
+        run: python3 scripts/local.py init
+      - name: Validate Compose
+        run: python3 scripts/local.py config
+      - name: Validate Nginx configuration
+        run: docker compose run --rm --no-deps gateway nginx -t
+      - name: Start local dependencies
+        run: python3 scripts/local.py up
+      - name: Gateway TLS and mailbox smoke
+        run: python3 scripts/local.py smoke
+      - name: Remove only this job's local resources
+        if: always()
+        run: docker compose down --volumes --remove-orphans
