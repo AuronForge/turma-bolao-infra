@@ -139,6 +139,8 @@ def main():
     command = compose_prefix()
     if args.action in ("up", "apps-up", "status", "migrate", "test-db", "down", "reset"):
         ensure_local_engine()
+    if args.action in ("status", "down", "reset") and values.get("TB_BACKEND_IMAGE") and values.get("TB_FRONTEND_IMAGE"):
+        command += ["-f", str(ROOT / "compose.apps.yaml")]
     if args.action == "config":
         run(command + ["config", "--quiet"])
     elif args.action == "up":

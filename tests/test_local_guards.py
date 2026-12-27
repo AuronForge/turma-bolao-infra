@@ -63,6 +63,15 @@ class LocalGuards(unittest.TestCase):
             self.assertEqual(env.read_bytes(), updated)
             self.assertEqual((certs / "localhost.key").read_text(), "existing-key")
 
+    def test_integrated_reset_includes_applications(self):
+        values = {"TB_BACKEND_IMAGE": "backend", "TB_FRONTEND_IMAGE": "frontend"}
+        with patch("sys.argv", ["local.py", "reset", "--confirm-local-reset"]), patch.object(local, "read_env", return_value=values), patch.object(local, "ensure_local_engine"), patch.object(local, "run") as run:
+            local.main()
+            command = run.call_args.args[0]
+            self.assertIn(str(local.ROOT / "compose.apps.yaml"), command)
+            self.assertEqual(command[-2:], ["down", "--volumes"])
+            self.assertNotIn("--remove-orphans", command)
+
 
 if __name__ == "__main__":
     unittest.main()
