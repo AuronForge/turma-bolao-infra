@@ -55,7 +55,12 @@ class LocalGuards(unittest.TestCase):
             with patch.object(local, "ROOT", root), patch.object(local, "ENV_FILE", env), patch.object(local, "run") as run:
                 local.initialize()
                 run.assert_not_called()
-            self.assertEqual(env.read_bytes(), original)
+            self.assertTrue(env.read_bytes().startswith(original))
+            self.assertIn("TB_ADDRESS_KEY_SECRET=", env.read_text())
+            updated = env.read_bytes()
+            with patch.object(local, "ROOT", root), patch.object(local, "ENV_FILE", env), patch.object(local, "run"):
+                local.initialize()
+            self.assertEqual(env.read_bytes(), updated)
             self.assertEqual((certs / "localhost.key").read_text(), "existing-key")
 
 

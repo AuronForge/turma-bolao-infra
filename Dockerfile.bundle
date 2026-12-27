@@ -1,0 +1,7 @@
+FROM scratch
+LABEL org.opencontainers.image.source="https://github.com/AuronForge/turma-bolao-infra"
+COPY compose.yaml compose.apps.yaml .env.example /infra/
+COPY database /infra/database
+COPY nginx /infra/nginx
+COPY scripts /infra/scripts
+CMD ["/bundle-only"]
