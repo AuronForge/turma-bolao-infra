@@ -1,0 +1,22 @@
+# Supply locally built application images when the applications are implemented.
+services:
+  frontend:
+    image: ${TB_FRONTEND_IMAGE:?Set a locally built frontend image}
+    expose: ["3000"]
+    networks: [app]
+  backend:
+    image: ${TB_BACKEND_IMAGE:?Set a locally built backend image}
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+      DATABASE_URL: mysql://tb_app:${TB_APP_DB_PASSWORD}@database:3306/turmabolao_local
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      APP_ORIGIN: https://localhost:${TB_HTTPS_PORT:-8443}
+    expose: ["3000"]
+    networks: [app, data]
+    depends_on:
+      database:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy

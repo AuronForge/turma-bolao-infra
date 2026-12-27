@@ -7,11 +7,10 @@
 - Visibilidade privada para os quatro repositórios.
 - `main` como branch padrão e `develop` para integração.
 
-## Próximas definições
+## Execução local
 
-- Escopo do MVP e critérios de aceite das jornadas.
-- Arquitetura, tecnologias, persistência e contratos de API.
-- Estratégia de ambientes, hospedagem e implantação.
-- Estratégia de testes, qualidade e integração contínua.
+- [Preparação, comandos e validação](local.md).
+- Base local de banco, captura de e-mail e gateway TLS.
+- Aplicações integráveis por imagens locais quando implementadas.
 
-Registre as decisões técnicas conforme forem aprovadas. Os projetos ainda não têm aplicação executável nem infraestrutura provisionada.
+Homologação, produção, publicação e recuperação permanecem no planejamento do discovery.
