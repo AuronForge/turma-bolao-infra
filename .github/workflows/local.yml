@@ -28,3 +28,31 @@ jobs:
       - name: Remove only this job's local resources
         if: always()
         run: docker compose down --volumes --remove-orphans
+
+  bundle:
+    needs: local
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      IMAGE: ghcr.io/auronforge/turma-bolao-infra-bundle:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Authenticate private registry
+        run: docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
+      - name: Publish configuration bundle
+        run: |
+          docker build -f Dockerfile.bundle --tag "$IMAGE" .
+          docker push "$IMAGE"
+          docker image inspect "$IMAGE" --format '{{index .RepoDigests 0}}' > image-ref.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: infra-image
+          path: image-ref.txt
+          retention-days: 30

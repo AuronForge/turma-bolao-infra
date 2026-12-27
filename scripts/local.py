@@ -20,7 +20,7 @@ def run(argv, **kwargs):
     return subprocess.run(argv, check=True, cwd=ROOT, **kwargs)
 
 
-def read_env():
+def read_env(require_address_key=True):
     if not ENV_FILE.exists():
         raise ValueError("Run python scripts/local.py init first.")
     values = {}
@@ -35,6 +35,8 @@ def read_env():
     for key in ("TB_ROOT_DB_PASSWORD", "TB_MIGRATION_DB_PASSWORD", "TB_APP_DB_PASSWORD"):
         if not re.fullmatch(r"[0-9a-f]{64}", values.get(key, "")):
             raise ValueError(key + " must contain 64 hexadecimal characters.")
+    if require_address_key and not re.fullmatch(r"[0-9a-f]{64}", values.get("TB_ADDRESS_KEY_SECRET", "")):
+        raise ValueError("Run init to add TB_ADDRESS_KEY_SECRET without changing existing passwords.")
     port = int(values.get("TB_HTTPS_PORT", "8443"))
     if not 1024 <= port <= 65535:
         raise ValueError("TB_HTTPS_PORT must be between 1024 and 65535.")
@@ -67,6 +69,10 @@ def initialize():
         fd = os.open(ENV_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w") as stream:
             stream.write("\n".join(lines) + "\n")
+    values = read_env(require_address_key=False)
+    if not values.get("TB_ADDRESS_KEY_SECRET"):
+        with ENV_FILE.open("a") as stream:
+            stream.write("\nTB_ADDRESS_KEY_SECRET=" + secrets.token_hex(32) + "\n")
     read_env()
     certdir = ROOT / ".local" / "certs"
     certdir.mkdir(parents=True, exist_ok=True)
@@ -95,6 +101,19 @@ def backend_path(values):
     return path
 
 
+def run_migrations(command, values):
+    backend_path(values)
+    lock = ROOT / ".local" / "migrate.lock"
+    lock.parent.mkdir(exist_ok=True)
+    fd = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(fd, "w") as stream:
+            stream.write(str(os.getpid()))
+        run(command + ["run", "--rm", "migrate", "up"])
+    finally:
+        lock.unlink()
+
+
 def smoke(values):
     port = int(values.get("TB_HTTPS_PORT", "8443"))
     context = ssl.create_default_context(cafile=str(ROOT / ".local/certs/localhost.crt"))
@@ -108,7 +127,7 @@ def smoke(values):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["init", "config", "up", "status", "migrate",
+    parser.add_argument("action", choices=["init", "config", "up", "apps-up", "status", "migrate",
                                           "test-db", "smoke", "down", "reset"])
     parser.add_argument("--confirm-local-reset", action="store_true",
                         help="Explicitly remove this local project's database/mailbox volumes.")
@@ -118,8 +137,10 @@ def main():
         return
     values = read_env()
     command = compose_prefix()
-    if args.action in ("up", "status", "migrate", "test-db", "down", "reset"):
+    if args.action in ("up", "apps-up", "status", "migrate", "test-db", "down", "reset"):
         ensure_local_engine()
+    if args.action in ("status", "down", "reset") and values.get("TB_BACKEND_IMAGE") and values.get("TB_FRONTEND_IMAGE"):
+        command += ["-f", str(ROOT / "compose.apps.yaml")]
     if args.action == "config":
         run(command + ["config", "--quiet"])
     elif args.action == "up":
@@ -129,17 +150,15 @@ def main():
                        "database", "mailpit", "gateway"])
     elif args.action == "status":
         run(command + ["ps"])
-    elif args.action == "migrate":
+    elif args.action == "apps-up":
         backend_path(values)
-        lock = ROOT / ".local" / "migrate.lock"
-        lock.parent.mkdir(exist_ok=True)
-        fd = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        try:
-            with os.fdopen(fd, "w") as stream:
-                stream.write(str(os.getpid()))
-            run(command + ["run", "--rm", "migrate", "up"])
-        finally:
-            lock.unlink()
+        if not values.get("TB_BACKEND_IMAGE") or not values.get("TB_FRONTEND_IMAGE"):
+            raise ValueError("Set TB_BACKEND_IMAGE and TB_FRONTEND_IMAGE to the verified images.")
+        run_migrations(command, values)
+        overlay = command + ["-f", str(ROOT / "compose.apps.yaml")]
+        run(overlay + ["up", "-d", "--wait", "--wait-timeout", "120", "backend", "frontend", "gateway"])
+    elif args.action == "migrate":
+        run_migrations(command, values)
     elif args.action == "test-db":
         backend = backend_path(values)
         client = command + [

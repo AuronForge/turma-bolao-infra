@@ -8,11 +8,20 @@ services:
     image: ${TB_BACKEND_IMAGE:?Set a locally built backend image}
     environment:
       NODE_ENV: development
+      APP_ENV: local
       PORT: "3000"
       DATABASE_URL: mysql://tb_app:${TB_APP_DB_PASSWORD}@database:3306/turmabolao_local
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
       APP_ORIGIN: https://localhost:${TB_HTTPS_PORT:-8443}
+      ADDRESS_KEY_SECRET: ${TB_ADDRESS_KEY_SECRET:?Run python scripts/local.py init}
+      TRUST_PROXY_HOPS: "1"
+      SMTP_SECURE: "false"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     expose: ["3000"]
     networks: [app, data]
     depends_on:
