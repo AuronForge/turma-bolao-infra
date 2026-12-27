@@ -4,7 +4,7 @@ Configuração de ambientes e operação da solução. Produto da AuronForge par
 
 ## Estado atual
 
-Primeira base executável de ambiente local: Docker Compose com MariaDB, Mailpit e Nginx/TLS, comandos de preparação/validação e testes. As aplicações ainda serão implementadas e podem ser integradas por imagens locais.
+Primeira base executável de ambiente local: Docker Compose com MariaDB, Mailpit e Nginx/TLS, comandos de preparação/validação e testes. A integração de cadastro e ativação usa imagens privadas por digest, migrações sob lock e `apps-up`. Veja [Cadastro integrado](docs/registration.md).
 
 ## Responsabilidades previstas
 
@@ -13,7 +13,7 @@ Primeira base executável de ambiente local: Docker Compose com MariaDB, Mailpit
 - Definir a configuração de observabilidade e operação.
 - Integrar os componentes da solução, mantendo segredos fora do Git.
 
-As responsabilidades orientam a separação dos projetos. A implementação desta entrega está delimitada abaixo; o [discovery](https://github.com/AuronForge/turma-bolao-discovery/pull/13) e os contratos técnicos continuam em revisão.
+As responsabilidades orientam a separação dos projetos. A implementação desta entrega está delimitada abaixo; o [discovery consolidado](https://github.com/AuronForge/turma-bolao-discovery) orienta os contratos e as próximas histórias.
 
 ## Repositórios da solução
 
@@ -42,4 +42,4 @@ Consulte [Ambiente local](docs/local.md). Inicie com `python scripts/local.py in
 - `release/<versao>`: preparação de uma entrega, quando necessária.
 - `hotfix/<id>-<descricao>`: correções urgentes, quando necessárias.
 
-Nesta inicialização foram criadas apenas `main` e `develop`. Consulte [CONTRIBUTING.md](CONTRIBUTING.md) e [docs/README.md](docs/README.md).
+O fluxo usa merge commit em todos os PRs; trabalho novo parte de `develop` e atualiza o PR aberto da mesma história. Consulte [CONTRIBUTING.md](CONTRIBUTING.md) e [docs/README.md](docs/README.md).

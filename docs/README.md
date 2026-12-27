@@ -1,16 +1,8 @@
 # Documentação do Turma Bolão
 
-## Decisões desta inicialização
+Solução iniciada do zero, com repositórios separados de backend, frontend, infraestrutura e E2E. O [discovery](https://github.com/AuronForge/turma-bolao-discovery) concentra as decisões e o backlog. O fluxo de implementação usa `feature/* → develop → release/* → main`, com merge commit.
 
-- Solução iniciada do zero, sem importação do código do BolaoSena.
-- Quatro repositórios na organização AuronForge: backend, frontend, infraestrutura e e2e.
-- Visibilidade privada para os quatro repositórios.
-- `main` como branch padrão e `develop` para integração.
+- [Ambiente local](local.md): preparação, comandos, isolamento e validação da base Compose.
+- [Cadastro integrado — TB-US-001](registration.md): chave estável de contadores, migrações e `apps-up`.
 
-## Execução local
-
-- [Preparação, comandos e validação](local.md).
-- Base local de banco, captura de e-mail e gateway TLS.
-- Aplicações integráveis por imagens locais quando implementadas.
-
-Homologação, produção, publicação e recuperação permanecem no planejamento do discovery.
+O bundle privado contém somente configuração versionada para a validação da combinação. Homologação, produção e recuperação permanecem no planejamento do discovery.

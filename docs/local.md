@@ -20,7 +20,7 @@ python scripts/local.py smoke
 
 Acessos: [gateway](https://localhost:8443/healthz) e [caixa de e-mail](https://localhost:8443/mailpit/). O certificado é local e autoassinado; o navegador precisa confiar no certificado público `.local/certs/localhost.crt`. Não compartilhar a chave privada. O smoke usa o certificado público como CA, sem desativar a verificação TLS.
 
-init gera três senhas independentes e certificado de 30 dias fora do Git. Reexecutá-lo preserva configuração e chave existentes. Para renovar certificado expirado, parar os serviços, remover somente o par de certificado/chave local e executar init novamente. Não modificar senhas em .env esperando que um volume MariaDB existente seja reconfigurado; as variáveis de inicialização só são aplicadas em volume novo.
+init gera três senhas independentes, chave estável para os contadores e certificado de 30 dias fora do Git. Reexecutá-lo preserva configuração e chave existentes. Para renovar certificado expirado, parar os serviços, remover somente o par de certificado/chave local e executar init novamente. Não modificar senhas em .env esperando que um volume MariaDB existente seja reconfigurado; as variáveis de inicialização só são aplicadas em volume novo.
 
 Somente o gateway publica porta, vinculada a 127.0.0.1. Banco e SMTP ficam nas redes internas do projeto. A caixa captura e-mails; não há relay externo configurado. Desenvolvimento não usa Tunnel nem ambiente remoto.
 
@@ -40,15 +40,15 @@ O arquivo .local/migrate.lock impede dois comandos de migração neste checkout.
 
 A base sobe banco, Mailpit e Nginx. /healthz confirma somente o gateway; não certifica a disponibilidade da aplicação. Rotas da aplicação sem componente disponível retornam 503, não respostas simuladas de sucesso.
 
-Quando houver imagens locais implementadas das aplicações, definir TB_FRONTEND_IMAGE e TB_BACKEND_IMAGE e combinar o arquivo opcional:
+Para executar cadastro/ativação, definir TB_FRONTEND_IMAGE e TB_BACKEND_IMAGE no .env com as referências imutáveis exportadas pelos workflows. Depois:
 
 ```bash
-docker compose -f compose.yaml -f compose.apps.yaml up -d
+python scripts/local.py apps-up
 ```
 
-A integração espera ambos os serviços na porta interna 3000. O backend recebe DATABASE_URL, SMTP_HOST, SMTP_PORT e APP_ORIGIN; os nomes deverão ser consumidos por sua implementação. O frontend é acessado pela mesma origem do gateway, e /api/v1 é preservado no encaminhamento. Não há servidor/frontend/backend fictício nesta entrega.
+O comando executa migrações sob lock e inicia as duas aplicações com o overlay compose.apps.yaml. Ambas atendem na porta interna 3000. O backend recebe DATABASE_URL, SMTP_HOST, SMTP_PORT, APP_ORIGIN, ADDRESS_KEY_SECRET e a configuração de proxy confiável; o gateway sobrescreve X-Forwarded-For. O frontend usa a mesma origem, e /api/v1 é preservado no encaminhamento. Veja [Cadastro integrado](registration.md).
 
-Alterações de aplicação, comandos de recarga e seus builds pertencem aos respectivos repositórios; serão integrados ao ambiente conforme a implementação.
+Alterações de aplicação e seus builds pertencem aos respectivos repositórios. Reconstruir a imagem e atualizar a referência para exercitar mudanças locais.
 
 ## Parar e recriar
 
@@ -66,8 +66,8 @@ O helper aceita APP_ENV=local, projeto com prefixo turmabolao-local e contexto D
 
 ## Validação e próximos passos
 
-O workflow Local infrastructure confere os guardas, Compose, Nginx e a inicialização/smoke das dependências em runner descartável. Não precisa acessar outros repositórios privados; migração integrada é executada localmente quando o backend está presente.
+O workflow Local infrastructure confere os guardas, Compose, Nginx e a inicialização/smoke das dependências em runner descartável. A validação de cadastro em stack real está no repositório E2E, que extrai a configuração e as migrações dos pacotes privados de infraestrutura e backend.
 
-Ainda faltam implementação das aplicações, jornadas E2E e configuração de homologação/produção. Os gates completos e a promoção de imagens permanecem no planejamento do discovery.
+Cadastro e ativação estão implementados nos PRs da TB-US-001. Demais jornadas e configuração de homologação/produção permanecem pendentes. Os gates completos e a promoção de imagens permanecem no planejamento do discovery.
 
-Referências: [Compose profiles](https://docs.docker.com/compose/how-tos/profiles/), [MariaDB healthcheck](https://mariadb.com/docs/server/server-management/automated-mariadb-deployment-and-administration/docker-and-mariadb/using-healthcheck-sh), [Mailpit](https://mailpit.axllent.org/docs/install/docker/) e [discovery em revisão](https://github.com/AuronForge/turma-bolao-discovery/pull/13).
+Referências: [Compose profiles](https://docs.docker.com/compose/how-tos/profiles/), [MariaDB healthcheck](https://mariadb.com/docs/server/server-management/automated-mariadb-deployment-and-administration/docker-and-mariadb/using-healthcheck-sh), [Mailpit](https://mailpit.axllent.org/docs/install/docker/) e [discovery](https://github.com/AuronForge/turma-bolao-discovery).
