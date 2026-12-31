@@ -43,3 +43,7 @@ Consulte [Ambiente local](docs/local.md). Inicie com `python scripts/local.py in
 - `hotfix/<id>-<descricao>`: correções urgentes, quando necessárias.
 
 O fluxo usa merge commit em todos os PRs; trabalho novo parte de `develop` e atualiza o PR aberto da mesma história. Consulte [CONTRIBUTING.md](CONTRIBUTING.md) e [docs/README.md](docs/README.md).
+
+## Elegibilidade de promoção — TB-EN-004
+
+Os [controles de promoção](docs/promotion.md) vinculam imagens ao CI, validam o fluxo dos PRs e verificam a mesma combinação homologada antes da produção. O gate é manual e reutilizável, sem deploy, e bloqueia evidência ausente ou instável. Consulte a configuração do Secret RELEASE_READ_TOKEN e o contrato operacional dos TB-EN-005/006.

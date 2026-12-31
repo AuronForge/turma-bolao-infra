@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "TB-REL-EXAMPLE",
+  "candidateRef": "release/0.1.0",
+  "components": {
+    "backend": {
+      "revision": "1111111111111111111111111111111111111111",
+      "image": "ghcr.io/auronforge/turma-bolao-backend@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "runId": 1,
+      "runAttempt": 1
+    },
+    "frontend": {
+      "revision": "2222222222222222222222222222222222222222",
+      "image": "ghcr.io/auronforge/turma-bolao-frontend@sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "runId": 2,
+      "runAttempt": 1
+    },
+    "infra": {
+      "revision": "3333333333333333333333333333333333333333",
+      "image": "ghcr.io/auronforge/turma-bolao-infra-bundle@sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "runId": 3,
+      "runAttempt": 1
+    }
+  },
+  "testRevision": "4444444444444444444444444444444444444444",
+  "migrations": []
+}
