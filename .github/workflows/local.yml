@@ -31,6 +31,23 @@ jobs:
         run: python3 scripts/local.py up
       - name: Gateway TLS and mailbox smoke
         run: python3 scripts/local.py smoke
+      - name: Initialize isolated Vercel preview configuration
+        run: python3 scripts/preview.py init --app-origin https://frontend.example.test
+      - name: Validate preview Compose and gateway
+        run: |
+          python3 scripts/preview.py config
+          docker compose --project-name turmabolao-preview --env-file .preview/.env -f compose.preview.yaml run --rm --no-deps gateway nginx -t
+          docker compose --project-name turmabolao-preview --env-file .preview/.env -f compose.preview.yaml --profile tunnel run --rm --no-deps tunnel --version
+      - name: Start preview foundation without API or public tunnel
+        run: |
+          docker compose --project-name turmabolao-preview --env-file .preview/.env -f compose.preview.yaml up -d --wait --wait-timeout 180 database mailpit gateway
+          python3 tests/check_preview_foundation.py
+      - name: Remove only this job's preview resources
+        if: always()
+        run: |
+          if [ -f .preview/.env ]; then
+            docker compose --project-name turmabolao-preview --env-file .preview/.env -f compose.preview.yaml --profile tools --profile tunnel down --volumes --remove-orphans
+          fi
       - name: Remove only this job's local resources
         if: always()
         run: docker compose down --volumes --remove-orphans

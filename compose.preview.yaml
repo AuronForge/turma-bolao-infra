@@ -1,0 +1,125 @@
+name: ${COMPOSE_PROJECT_NAME:-turmabolao-preview}
+
+services:
+  database:
+    image: mariadb:11.4.14
+    environment:
+      TZ: UTC
+      MARIADB_DATABASE: turmabolao_preview
+      MARIADB_USER: tb_migrator
+      MARIADB_PASSWORD: ${TB_PREVIEW_MIGRATION_DB_PASSWORD:?Run preview.py init}
+      MARIADB_ROOT_PASSWORD: ${TB_PREVIEW_ROOT_DB_PASSWORD:?Run preview.py init}
+      MARIADB_ROOT_HOST: localhost
+      TB_APP_DB_PASSWORD: ${TB_PREVIEW_APP_DB_PASSWORD:?Run preview.py init}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_bin", "--default-time-zone=+00:00"]
+    volumes:
+      - preview-database:/var/lib/mysql
+      - ./database/020-preview-app-user.sh:/docker-entrypoint-initdb.d/010-app-user.sh:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    environment:
+      TZ: UTC
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "1000"
+    volumes: [preview-mailbox:/data]
+    networks: [app]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migration-source:
+    image: ${TB_PREVIEW_BACKEND_IMAGE:?Run preview.py init}
+    profiles: [tools]
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    entrypoint: ["node", "-e"]
+    command:
+      - >-
+        const fs=require('node:fs');
+        fs.rmSync('/snapshot/migrations',{recursive:true,force:true});
+        fs.mkdirSync('/snapshot/migrations',{recursive:true});
+        fs.cpSync('/app/db/migrations','/snapshot/migrations',{recursive:true});
+    volumes: [preview-migrations:/snapshot]
+    networks: [data]
+
+  migrate:
+    image: ghcr.io/amacneil/dbmate:2.37.0
+    profiles: [tools]
+    environment:
+      DATABASE_URL: mysql://tb_migrator:${TB_PREVIEW_MIGRATION_DB_PASSWORD}@database:3306/turmabolao_preview
+      DBMATE_NO_DUMP_SCHEMA: "true"
+      DBMATE_STRICT: "true"
+      DBMATE_WAIT: "true"
+      DBMATE_MIGRATIONS_DIR: /snapshot/migrations
+    command: [up]
+    volumes: [preview-migrations:/snapshot:ro]
+    networks: [data]
+
+  backend:
+    image: ${TB_PREVIEW_BACKEND_IMAGE:?Run preview.py init}
+    environment:
+      NODE_ENV: production
+      APP_ENV: local
+      PORT: "3000"
+      DATABASE_URL: mysql://tb_app:${TB_PREVIEW_APP_DB_PASSWORD}@database:3306/turmabolao_preview
+      APP_ORIGIN: ${TB_PREVIEW_APP_ORIGIN:?Set the exact Vercel preview HTTPS origin}
+      ADDRESS_KEY_SECRET: ${TB_PREVIEW_ADDRESS_KEY_SECRET:?Run preview.py init}
+      TRUST_PROXY_HOPS: "1"
+      MAIL_PROVIDER: smtp
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_SECURE: "false"
+      SMTP_FROM: TurmaBolão <nao-responda@turmabolao.test>
+    networks: [app, data]
+    depends_on:
+      database: {condition: service_healthy}
+      mailpit: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  gateway:
+    image: nginx:1.30.9-alpine
+    ports:
+      - "127.0.0.1:${TB_PREVIEW_HTTP_PORT:-9080}:8080"
+      - "127.0.0.1:${TB_PREVIEW_MAILPIT_PORT:-9081}:8081"
+    volumes: [./nginx/preview.conf:/etc/nginx/nginx.conf:ro]
+    networks: [edge, app]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [tunnel]
+    command: ["tunnel", "--no-autoupdate", "--protocol", "http2", "--url", "http://gateway:8080"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [edge]
+
+volumes:
+  preview-database:
+  preview-mailbox:
+  preview-migrations:
+
+networks:
+  edge:
+  app: {internal: true}
+  data: {internal: true}
