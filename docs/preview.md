@@ -59,7 +59,7 @@ Se reiniciar o túnel, será necessário atualizar TB_API_ORIGIN e gerar nova pr
 
 ## Isolamento e transferência
 
-Backend e banco não publicam portas no host. Gateway e Mailpit publicam apenas em loopback. Backend e Mailpit ficam em redes internas sem saída para provedores externos. Apenas gateway/túnel participam da rede de borda. Variáveis herdadas do shell não substituem as credenciais/imagem revisadas em .preview/.env, e o nome do projeto é fixado explicitamente nos comandos.
+Somente o gateway publica portas no host, ambas em loopback: 9080 para a API e 9081 para a interface Mailpit. O contêiner Mailpit não publica porta e permanece isolado. O túnel usa somente o listener 8080 da API; a interface da caixa usa o listener separado 8081. Backend e Mailpit ficam em redes internas sem saída para provedores externos. Apenas gateway/túnel participam da rede de borda. Variáveis herdadas do shell não substituem as credenciais/imagem revisadas em .preview/.env, e o nome do projeto é fixado explicitamente nos comandos.
 
 Ao levar para outro computador, preservar a configuração por canal seguro e transferir dados por backup/restauração verificados quando necessário. Clonar repositórios não transfere volumes. Nunca apagar volumes para resolver uma falha sem decidir explicitamente o destino dos dados. Esta entrega não implementa ainda backup agendado, restauração medida, alertas ou deploy de produção.
 

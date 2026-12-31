@@ -30,10 +30,10 @@ def main():
     config = json.loads(resolved.stdout)
     services = config["services"]
     assert "frontend" not in services
-    for name in ("backend", "database", "migration-source", "migrate", "tunnel"):
-        assert not services[name].get("ports"), "Only gateway and mailbox may publish host ports."
-    for name in ("gateway", "mailpit"):
-        assert all(p["host_ip"] == "127.0.0.1" for p in services[name]["ports"])
+    for name in ("backend", "database", "mailpit", "migration-source", "migrate", "tunnel"):
+        assert not services[name].get("ports"), "Only the gateway may publish host ports."
+    assert all(p["host_ip"] == "127.0.0.1" for p in services["gateway"]["ports"])
+    assert {p["target"] for p in services["gateway"]["ports"]} == {8080, 8081}
     assert config["networks"]["app"]["internal"] and config["networks"]["data"]["internal"]
     assert not config["networks"]["edge"].get("internal", False)
     assert set(services["backend"]["networks"]) == {"app", "data"}
