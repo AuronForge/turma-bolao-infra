@@ -47,3 +47,7 @@ O fluxo usa merge commit em todos os PRs; trabalho novo parte de `develop` e atu
 ## Elegibilidade de promoção — TB-EN-004
 
 Os [controles de promoção](docs/promotion.md) vinculam imagens ao CI, validam o fluxo dos PRs e verificam a mesma combinação homologada antes da produção. O gate é manual e reutilizável, sem deploy, e bloqueia evidência ausente ou instável. Consulte a configuração do Secret RELEASE_READ_TOKEN e o contrato operacional dos TB-EN-005/006.
+
+## Prévia com frontend no Vercel — TB-EN-006
+
+[Compose da API e túnel temporário](docs/preview.md) permitem testar com dados fictícios e Mailpit no notebook, sem domínio próprio. A prévia não substitui homologação protegida nem implanta produção. O frontend usa o Vercel; o backend e o banco ficam no Docker local.

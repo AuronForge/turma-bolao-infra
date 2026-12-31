@@ -35,3 +35,6 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 .local/
+
+# Isolated runtime preview credentials and operation lock
+.preview/

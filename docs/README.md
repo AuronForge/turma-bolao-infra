@@ -6,3 +6,5 @@ Solução iniciada do zero, com repositórios separados de backend, frontend, in
 - [Cadastro integrado — TB-US-001](registration.md): chave estável de contadores, migrações e `apps-up`.
 
 O bundle privado contém somente configuração versionada para a validação da combinação. Homologação, produção e recuperação permanecem no planejamento do discovery.
+
+- [Prévia Vercel com API Docker](preview.md): inicialização isolada, Mailpit local e Quick Tunnel sem domínio. Somente testes com dados fictícios.

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "repository": "AuronForge/turma-bolao-backend",
+  "revision": "45bcf0020dcf28739579bc855c75c1babda6d318",
+  "image": "ghcr.io/auronforge/turma-bolao-backend@sha256:68a980cb9d8dccb6ca46bd1165f20c747304c93dcdeef0b72ae085bc9c8328a0",
+  "runId": 53040212068,
+  "runAttempt": 1,
+  "workflow": ".github/workflows/api.yml",
+  "event": "push"
+}
