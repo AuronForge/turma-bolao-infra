@@ -5,10 +5,10 @@ REPO='AuronForge/turma-bolao-infra'
 def pr(head,base,repository=REPO):return {'pull_request':{'head':{'ref':head,'repo':{'full_name':repository}},'base':{'ref':base}}}
 class BranchPolicy(unittest.TestCase):
     def test_allowed_flows(self):
-        for head,base in [('feature/TB-EN-004-controles-promocao','develop'),('feature/TB-US-001-ajuste','release/0.1.0'),('release/0.1.0','main'),('release/0.1.0-rc.1','main'),('hotfix/TB-US-002-sessao','main'),('hotfix/TB-US-002-sessao','develop')]:
+        for head,base in [('feature/TB-EN-004-controles-promocao','develop'),('develop','release/0.1.0'),('release/0.1.0','main'),('release/0.1.0-rc.1','main'),('hotfix/TB-US-002-sessao','main'),('hotfix/TB-US-002-sessao','develop')]:
             with self.subTest(head=head,base=base):policy.validate('pull_request',pr(head,base),REPO)
     def test_rejected_flows(self):
-        for head,base in [('develop','main'),('feature/TB-EN-004-controles-promocao','main'),('main','develop'),('release/0.1.0','develop'),('hotfix/TB-US-002-sessao','release/0.1.0'),('release/bad','main'),('feature/no-id','develop')]:
+        for head,base in [('develop','main'),('feature/TB-EN-004-controles-promocao','main'),('main','develop'),('feature/TB-US-001-ajuste','release/0.1.0'),('release/0.1.0','develop'),('hotfix/TB-US-002-sessao','release/0.1.0'),('release/bad','main'),('feature/no-id','develop')]:
             with self.subTest(head=head,base=base),self.assertRaises(ValueError):policy.validate('pull_request',pr(head,base),REPO)
     def test_fork_and_deleted_repository(self):
         for repo in ['someone/fork',None]:

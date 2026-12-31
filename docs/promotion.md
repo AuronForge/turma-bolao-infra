@@ -4,7 +4,7 @@ O CI produz imagens verificadas e o gate de elegibilidade avalia uma combinaçã
 
 ## Fluxo de código e publicação
 
-Os quatro repositórios de implementação validam a origem no job já obrigatório. Features usam feature/TB-EN-004-descricao ou feature/TB-US-001-descricao e entram em develop ou em uma release para correção da candidata. Releases usam release/0.1.0 ou release/0.1.0-rc.1 e entram em main. Hotfixes usam hotfix/TB-US-002-descricao e entram em main e develop. As regras do GitHub continuam exigindo PR, checks, conversas resolvidas e merge commit. A checagem de nomes não prova onde uma branch foi originalmente criada; a criação deve seguir o fluxo aprovado. A elegibilidade verifica também a inclusão dos commits nas branches selecionadas.
+Os quatro repositórios de implementação validam a origem no job já obrigatório. Features usam feature/TB-EN-004-descricao ou feature/TB-US-001-descricao e entram em develop. Develop entra em uma release por PR. Releases usam release/0.1.0 ou release/0.1.0-rc.1 e entram em main. Hotfixes usam hotfix/TB-US-002-descricao e entram em main e develop. As regras do GitHub continuam exigindo PR, checks, conversas resolvidas e merge commit. A checagem de nomes não prova onde uma branch foi originalmente criada; a criação deve seguir o fluxo aprovado. A elegibilidade verifica também a inclusão dos commits nas branches selecionadas.
 
 O CI executa em PRs e em pushes de develop, release/** e hotfix/**. Assim o commit incorporado possui seus próprios checks; o SHA temporário de merge de um PR não é confundido com o commit integrado. Criar uma release protegida exige partir de um commit com os checks exigidos aprovados. Não há bypass para criar branches.
 

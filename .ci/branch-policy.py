@@ -11,9 +11,9 @@ def validate(event, payload, repository):
         feature = re.fullmatch(r'feature/TB-(?:US|EN)-[0-9]{3}-[a-z0-9][a-z0-9-]*', head)
         hotfix = re.fullmatch(r'hotfix/TB-(?:US|EN)-[0-9]{3}-[a-z0-9][a-z0-9-]*', head)
         release = re.fullmatch(r'release/[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?', head)
-        valid = (base == 'develop' and (feature or hotfix)) or (base == 'main' and (release or hotfix)) or (re.fullmatch(r'release/[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?', base) and feature)
+        valid = (base == 'develop' and (feature or hotfix)) or (base == 'main' and (release or hotfix)) or (re.fullmatch(r'release/[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?', base) and head == 'develop')
         if not valid:
-            raise ValueError('Use feature -> develop/release, release -> main, or hotfix -> main/develop.')
+            raise ValueError('Use feature -> develop -> release -> main, or hotfix -> main/develop.')
     elif event in ('push', 'workflow_dispatch'):
         ref = payload.get('ref', '')
         if not (ref in ('refs/heads/develop', 'refs/heads/main') or re.fullmatch(r'refs/heads/(?:release/[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?|hotfix/TB-(?:US|EN)-[0-9]{3}-[a-z0-9][a-z0-9-]*)', ref)):
