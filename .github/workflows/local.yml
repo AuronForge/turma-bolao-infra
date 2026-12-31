@@ -1,5 +1,7 @@
 name: Local infrastructure
 on:
+  push:
+    branches: [develop, 'release/**', 'hotfix/**']
   pull_request:
     branches: [develop, main, 'release/**']
   workflow_dispatch:
@@ -13,6 +15,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Enforce approved PR flow
+        run: |
+          python3 .ci/branch-policy.py
+          python3 -m unittest discover -s .ci -p 'test_*.py' -v
       - name: Command guards
         run: python3 -m unittest discover -s tests -v
       - name: Initialize isolated local configuration
@@ -31,7 +37,7 @@ jobs:
 
   bundle:
     needs: local
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.ref != 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.base_ref != 'main' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -48,11 +54,19 @@ jobs:
         run: docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
       - name: Publish configuration bundle
         run: |
-          docker build -f Dockerfile.bundle --tag "$IMAGE" .
+          docker build -f Dockerfile.bundle --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag "$IMAGE" .
           docker push "$IMAGE"
           docker image inspect "$IMAGE" --format '{{index .RepoDigests 0}}' > image-ref.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: infra-image
           path: image-ref.txt
+          retention-days: 30
+      - name: Bind published digest to this verified source and attempt
+        run: python3 .ci/image-receipt.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: infra-release-image-${{ github.run_attempt }}
+          path: release-image.json
+          if-no-files-found: error
           retention-days: 30

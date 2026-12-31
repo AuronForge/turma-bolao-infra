@@ -9,7 +9,7 @@
 5. Use `release/<versao>` para preparar entregas e promover para `main`. Hotfix parte de `main`, com PR para `main` e PR para `develop`.
 6. Integre todos os PRs por merge commit. Atualize PR existente do mesmo trabalho antes de abrir outro.
 
-`main` é a branch padrão. A base inicial existe em `main` e `develop`. Proteções, revisões obrigatórias e checks ainda não foram configurados; o fluxo descrito é uma orientação de trabalho.
+`main` é a branch padrão. A base inicial existe em `main` e `develop`. Proteções de branches e checks estão ativos, sem bypass e somente merge commit. A política de origem é verificada nos jobs obrigatórios. Consulte docs/promotion.md para a elegibilidade das imagens e da combinação homologada.
 
 ## Validação
 

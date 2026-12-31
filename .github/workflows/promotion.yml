@@ -1,0 +1,78 @@
+name: Check promotion eligibility
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+      manifest:
+        required: true
+        type: string
+      homologation_run:
+        type: string
+        default: ""
+      homologation_attempt:
+        type: string
+        default: ""
+    secrets:
+      RELEASE_READ_TOKEN:
+        required: true
+    outputs:
+      eligible:
+        description: True only after every eligibility check succeeds
+        value: ${{ jobs.eligibility.outputs.eligible }}
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Eligibility only; this workflow never deploys
+        type: choice
+        options: [homologation, production]
+        required: true
+      manifest:
+        description: Reviewed releases/<delivery>.json path
+        type: string
+        required: true
+      homologation_run:
+        description: E2E homologation run ID; required for production
+        type: string
+        default: ""
+      homologation_attempt:
+        description: Exact homologation attempt; required for production
+        type: string
+        default: ""
+permissions:
+  contents: read
+jobs:
+  eligibility:
+    if: github.ref == 'refs/heads/main' && github.repository == 'AuronForge/turma-bolao-infra' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      eligible: ${{ steps.gate.outputs.eligible }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify immutable CI and homologation evidence
+        id: gate
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_READ_TOKEN }}
+          TARGET: ${{ inputs.environment }}
+          MANIFEST: ${{ inputs.manifest }}
+          HOMOLOGATION_RUN: ${{ inputs.homologation_run }}
+          HOMOLOGATION_ATTEMPT: ${{ inputs.homologation_attempt }}
+        run: |
+          args=("$TARGET" "$MANIFEST")
+          if [ "$TARGET" = production ]; then
+            [[ "$HOMOLOGATION_RUN" =~ ^[1-9][0-9]*$ && "$HOMOLOGATION_ATTEMPT" =~ ^[1-9][0-9]*$ ]] || exit 1
+            args+=(--homologation-run "$HOMOLOGATION_RUN" --homologation-attempt "$HOMOLOGATION_ATTEMPT")
+          fi
+          python3 scripts/promotion.py "${args[@]}"
+          echo 'eligible=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: promotion-eligibility-${{ github.run_attempt }}
+          path: promotion-eligibility.json
+          if-no-files-found: ignore
+          retention-days: 30
