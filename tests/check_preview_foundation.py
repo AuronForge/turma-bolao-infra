@@ -46,7 +46,7 @@ def main():
     base = "http://127.0.0.1:" + values["TB_PREVIEW_HTTP_PORT"]
     status, _, body = request(base + "/healthz")
     assert status == 200 and json.loads(body) == {"gateway": "ready"}
-    for path in ("/", "/mailpit", "/mailpit/", "/api/v1", "/api/v2/health"):
+    for path in ("/", "/mailpit", "/mailpit/", "/api/v1", "/api/v1/auth", "/api/v2/health"):
         assert request(base + path)[0] == 404, "Non-API services must not be exposed by the tunnel."
     status, headers, body = request(base + "/api/v1/health")
     assert status == 503 and json.loads(body)["code"] == "COMPONENT_UNAVAILABLE"
